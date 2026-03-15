@@ -19,6 +19,9 @@ export default function InstancedVehicles({
   // 동일한 geometry를 가진 메쉬를 렌더링할 때 draw call을 줄여준다
   const instancedMeshRef = useRef<InstancedMesh>(null);
 
+  /**
+   * [id] : progress
+   */
   const currentProgressMap = useRef<Map<string, number>>(
     new Map<string, number>(),
   );
@@ -26,8 +29,12 @@ export default function InstancedVehicles({
   // InstancedMesh의 위치/회전을 계산하기 위해 임시로 사용할 객체
   const dummy = useMemo(() => new Object3D(), []);
   const targetPosition = useMemo(() => new Vector3(), []);
+
+  /**
+   * [id] : CurvePath
+   */
   const vehicleCurvesMapRef = useRef(new Map<string, CurvePath<Vector3>>());
-  const MAX_VEHICLES = 1000;
+  const MAX_VEHICLES = 3000;
 
   // 차량별 경로 생성 및 캐싱
   useEffect(() => {
@@ -64,7 +71,8 @@ export default function InstancedVehicles({
       return;
     }
 
-    const currentVehicleCount = activeVehicleIds.length;
+    // 버퍼 크기를 동적으로 늘릴 수 없기 때문에 렌더링할 큐브의 숫자가 MAX_VEHICLES를 넘지 않도록 한다
+    const currentVehicleCount = Math.min(activeVehicleIds.length, MAX_VEHICLES);
 
     // GPU에게 이번 프레임에서 화면에 그릴 정확한 개수를 지시
     // [a, b, c]: 3 -> [a, c]: 2
@@ -72,6 +80,10 @@ export default function InstancedVehicles({
 
     // 일괄 계산, 행렬 업데이트
     activeVehicleIds.forEach((vehicleId, index) => {
+      if (index >= currentVehicleCount) {
+        return;
+      }
+
       const target = targetVehiclesRef.current.get(vehicleId);
       const unifiedRouteCurve = vehicleCurvesMapRef.current.get(vehicleId);
       if (
