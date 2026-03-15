@@ -31,6 +31,14 @@ export default function InstancedVehicles({
 
   // 차량별 경로 생성 및 캐싱
   useEffect(() => {
+    const currentVehicleIds = Array.from(vehicleCurvesMapRef.current.keys());
+    currentVehicleIds.forEach((id) => {
+      if (!activeVehicles[id]) {
+        vehicleCurvesMapRef.current.delete(id);
+        currentProgressMap.current.delete(id);
+      }
+    });
+
     Object.entries(activeVehicles).forEach(([vehicleId, routeEdgeIds]) => {
       if (!routeEdgeIds || routeEdgeIds.length === 0) {
         return;
