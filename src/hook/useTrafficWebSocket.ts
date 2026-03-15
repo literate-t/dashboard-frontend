@@ -3,10 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import SockJS from "sockjs-client";
 import { type TargetState } from "../component/three/Vehicle";
 
-interface PositionPayload {
+interface VehicleState {
   vehicleId: string;
   globalProgressRatio: number;
   routeEdgeIds: string[] | null;
+}
+
+interface BatchedPositionPayload {
+  vehicles: VehicleState[];
 }
 
 export function useTrafficWebSocket() {
@@ -24,30 +28,40 @@ export function useTrafficWebSocket() {
       reconnectDelay: 5000,
       onConnect: () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        stompClient.subscribe("/topic/vehicle/position", (message: any) => {
-          const data = JSON.parse(message.body) as PositionPayload;
-          const { vehicleId, globalProgressRatio, routeEdgeIds } = data;
+        stompClient.subscribe("/topic/vehicle/positions", (message: any) => {
+          const data = JSON.parse(message.body) as BatchedPositionPayload;
 
-          // 위치 정보 업데이트
-          targetVehiclesRef.current.set(vehicleId, {
-            globalProgressRatio,
+          let hasNewRoutes = false;
+          const updatedActiveVehicles: Record<string, string[]> = {};
+          const finishedVehicleIds: string[] = [];
+
+          data.vehicles.forEach((state) => {
+            const { vehicleId, globalProgressRatio, routeEdgeIds } =
+              state || {};
+            // 위치 정보 업데이트
+            if (vehicleId)
+              targetVehiclesRef.current.set(vehicleId, {
+                globalProgressRatio,
+              });
+
+            if (routeEdgeIds) {
+              updatedActiveVehicles[vehicleId] = routeEdgeIds;
+              hasNewRoutes = true;
+            }
+
+            if (globalProgressRatio >= 1.0) {
+              targetVehiclesRef.current.delete(vehicleId);
+              finishedVehicleIds.push(vehicleId);
+            }
           });
 
-          if (routeEdgeIds) {
-            setActiveVehicles((prev) => ({
-              ...prev,
-              [vehicleId]: routeEdgeIds,
-            }));
-          }
-
-          // 목적지에 도달하면 삭제(progress === 100)
-          if (globalProgressRatio >= 1.0) {
-            targetVehiclesRef.current.delete(vehicleId);
-            console.log(targetVehiclesRef.current);
+          // state 변경은 반복문 종료 이후에 한 번에 처리
+          if (hasNewRoutes || finishedVehicleIds.length > 0) {
             setActiveVehicles((prev) => {
-              const newIds = { ...prev };
-              delete newIds[vehicleId];
-              return newIds;
+              const next = { ...prev, ...updatedActiveVehicles };
+              finishedVehicleIds.forEach((id) => delete next[id]);
+
+              return next;
             });
           }
         });
