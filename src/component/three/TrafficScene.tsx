@@ -17,15 +17,6 @@ export default function TrafficScene() {
         edgesDataRef={edgeDataRef}
         targetVehiclesRef={targetVehiclesRef}
       />
-      {/* {Object.entries(activeVehicles).map(([vehicleId, routeEdgeIds]) => (
-        <Vehicle
-          key={vehicleId}
-          vehicleId={vehicleId}
-          routeEdgeIds={routeEdgeIds}
-          targetVehiclesRef={targetVehiclesRef}
-          edgesDataRef={edgeDataRef}
-        />
-      ))} */}
     </group>
   );
 }
