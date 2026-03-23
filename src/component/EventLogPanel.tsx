@@ -6,7 +6,7 @@ interface EventLogPanelProps {
 
 export default function EventLogPanel({ logs }: EventLogPanelProps) {
   return (
-    <div className="fixed bottom-4 right-4 w-110 max-h-64 bg-black/70 backdrop-blur-sm border border-gray-700 rounded-lg shadow-lg overflow-y-auto z-50 p-4 font-mono text-sm">
+    <div className="fixed bottom-4 right-4 w-120 max-h-64 bg-black/70 backdrop-blur-sm border border-gray-700 rounded-lg shadow-lg overflow-y-auto z-50 p-4 font-mono text-sm">
       <h3 className="text-gray-300 font-bold mb-3 uppercase tracking-wider text-xs border-b border-gray-600 pb-1">
         System event Log
       </h3>
