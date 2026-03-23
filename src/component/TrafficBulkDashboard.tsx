@@ -57,7 +57,7 @@ export default function TrafficBulkDashboard() {
         endNodeIndex = Math.floor(Math.random() * (nodesLength - 1));
       }
 
-      const speed = 0.1 + Math.random() * 0.5;
+      const speed = 0.1 + Math.random() * 0.1;
       const vehicleId = `TEST_${Date.now()}_${i}`;
       const startNodeId = nodes[startNodeIndex];
       const endNodeId = nodes[endNodeIndex];
@@ -96,7 +96,7 @@ export default function TrafficBulkDashboard() {
 
   return (
     <div className="relative w-full h-full">
-      <div className="absolute top-5 left-5 p-5 min-w-70 bg-white/70 text-black rounded-lg z-999">
+      <div className="absolute top-4 left-105 p-5 min-w-70 bg-white/70 text-black rounded-lg z-999">
         <h3 className="mt-0">Traffic Simulation</h3>
         <div className="flex gap-3 flex-col">
           <div className="flex items-center px-1 gap-x-2">
