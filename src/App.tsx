@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import EventLogPanel from "./component/EventLogPanel";
+import TopRoadsChartPanel from "./component/TopRoadsChartPanel";
 import TrafficBulkDashboard from "./component/TrafficBulkDashboard";
 import useEventLogger from "./hook/useEventLogger";
 import { useTrafficWebSocket } from "./hook/useTrafficWebSocket";
@@ -9,7 +10,7 @@ import "./style/index.css";
 const queryClient = new QueryClient();
 
 function App() {
-  const { activeVehicles } = useTrafficWebSocket();
+  const { activeVehicles, topRoads } = useTrafficWebSocket();
   const { logs, addLog } = useEventLogger(50);
 
   const prevVehiclesIdsRef = useRef<Set<string>>(new Set());
@@ -38,6 +39,7 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <TrafficBulkDashboard />
         <EventLogPanel logs={logs} />
+        <TopRoadsChartPanel data={topRoads} />
       </QueryClientProvider>
     </>
   );

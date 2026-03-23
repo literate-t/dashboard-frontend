@@ -13,11 +13,18 @@ interface BatchedPositionPayload {
   vehicles: VehicleState[];
 }
 
+export interface TopRoadStat {
+  roadName: string;
+  vehicleCount: number;
+}
+
 export function useTrafficWebSocket() {
   // 큐브 명단 관리
   const [activeVehicles, setActiveVehicles] = useState<
     Record<string, string[]>
   >({});
+
+  const [topRoads, setTopRoads] = useState<TopRoadStat[]>([]);
 
   // R3F가 참조하는 큐브 위치 관리
   const targetVehiclesRef = useRef(new Map<string, TargetState>());
@@ -65,6 +72,15 @@ export function useTrafficWebSocket() {
             });
           }
         });
+
+        stompClient.subscribe(
+          "/topic/vehicle/statistics/top-roads",
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (message: any) => {
+            const data = JSON.parse(message.body) as TopRoadStat[];
+            setTopRoads(data);
+          },
+        );
       },
     });
 
@@ -75,5 +91,5 @@ export function useTrafficWebSocket() {
     };
   }, []);
 
-  return { targetVehiclesRef, activeVehicles };
+  return { targetVehiclesRef, activeVehicles, topRoads };
 }
